@@ -274,6 +274,7 @@
       <div id="pdfReady" class="hidden" style="margin-top:10px">
         <div class="note" style="margin:0 0 10px;color:var(--green);font-weight:700" id="pdfInfo"></div>
         <button class="btn" id="btnPdfShare">📤 PDF 저장·공유하기</button>
+        <button class="btn soft" id="btnPdfOpen" style="margin-top:8px">👀 PDF 열어 보기</button>
         <div class="muted" style="font-size:13px;margin-top:8px" id="pdfHint"></div>
       </div>
       <button class="btn ghost small" id="btnPrint" style="margin-top:12px;width:100%">PDF가 안 될 때: 인쇄 화면으로 만들기</button>
@@ -860,7 +861,7 @@ $('btnPdf').addEventListener('click',async()=>{
     $('pdfInfo').textContent='✅ PDF가 준비됐어요 ('+pages.length+'쪽, '+Math.max(1,Math.round(pdfBlob.size/1024))+'KB)';
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([pdfBlob],pdfName,{type:'application/pdf'})]}));
     $('pdfHint').textContent=canShare
-      ?'공유 창에서 "파일에 저장"을 고르거나, 클래스룸 앱을 골라 바로 제출할 수 있어요.'
+      ?'공유 창에서 "파일에 저장"을 고르거나 클래스룸 앱을 골라 바로 제출하세요. 잘 안 되면 "PDF 열어 보기"로 연 뒤 그 화면의 공유 버튼을 눌러도 돼요.'
       :'파일이 내려받기 폴더에 저장돼요. 클래스룸 과제에서 "첨부 → 파일"로 올려 주세요.';
     $('pdfReady').classList.remove('hidden');
   }catch(err){toast('PDF를 만들지 못했어요. 아래 인쇄 화면 방법을 써 주세요');}
@@ -870,13 +871,20 @@ $('btnPdfShare').addEventListener('click',async()=>{
   if(!pdfBlob) return;
   const file=new File([pdfBlob],pdfName,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:pdfName});return;}
+    try{await navigator.share({files:[file]});return;}
     catch(e){if(e&&e.name==='AbortError')return;}
   }
   const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');
   a.href=url;a.download=pdfName;document.body.appendChild(a);a.click();
   setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   toast('PDF를 내려받았어요');
+});
+$('btnPdfOpen').addEventListener('click',()=>{
+  if(!pdfBlob) return;
+  const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');
+  a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();
+  setTimeout(()=>a.remove(),1000);
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
 });
 function inAppBrowser(){return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent);}
 if(inAppBrowser()) $('inAppNote').classList.remove('hidden');
