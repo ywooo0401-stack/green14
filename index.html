@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="초록 14일">
+<title>초록 14일 기록장</title>
+<style>
+  :root{
+    --bg:#f5f2ea; --card:#fffdf8; --ink:#23302a; --muted:#6b756f; --line:#e3ddd0;
+    --green:#2f6b4f; --green-2:#4f8f6c; --green-soft:#e4efe7; --sun:#e8a33d; --red:#b5533c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;
+    padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+  header .t{font-weight:800;font-size:18px;letter-spacing:-.3px}
+  header .s{font-size:13px;opacity:.85}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 10px;letter-spacing:-.3px}
+  h3{font-size:15px;margin:16px 0 6px}
+  label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+  label .hint{font-weight:400;color:var(--muted);font-size:13px;display:block}
+  input[type=text],input[type=number],input[type=date],textarea,select{
+    width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--green-2);outline-offset:1px;border-color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;
+    border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:#fff;cursor:pointer;width:100%}
+  .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+  .btn.soft{background:var(--green-soft);color:var(--green)}
+  .btn.small{width:auto;padding:8px 12px;font-size:14px}
+  .btn:active{transform:scale(.98)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .seg button.on.no{background:var(--red);border-color:var(--red)}
+  .mission{background:var(--green-soft);border:0}
+  .mission .tag{display:inline-block;font-size:12px;font-weight:800;color:var(--green);background:#fff;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+  .mission .q{font-weight:800;font-size:17px;letter-spacing:-.3px}
+  .mission .why{font-size:13px;color:var(--muted);margin-top:4px}
+  .photo-box{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;background:#fff}
+  .photo-box img{max-width:100%;border-radius:10px;display:block;margin:0 auto}
+  .daybar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .daybar .d{font-weight:800;font-size:20px}
+  .daybar .date{color:var(--muted);font-size:14px}
+  .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 4px}
+  .dot{aspect-ratio:1;border-radius:10px;background:#ece7db;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border:0}
+  .dot.done{background:var(--green-2);color:#fff}
+  .dot.miss{background:#f1d9d2;color:var(--red)}
+  .dot.today{outline:2px solid var(--sun);outline-offset:1px}
+  .dot.future{opacity:.45;cursor:default}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:22px;color:var(--green)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .progress{height:14px;background:#ece7db;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green-2),var(--green));width:0;transition:width .4s}
+  .muted{color:var(--muted);font-size:14px}
+  .entry{border-top:1px solid var(--line);padding:14px 0}
+  .entry:first-child{border-top:0;padding-top:4px}
+  .entry .h{display:flex;justify-content:space-between;align-items:baseline}
+  .entry .h b{font-size:16px}
+  .entry img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:8px 0}
+  .kv{font-size:14px;margin:3px 0}
+  .kv em{font-style:normal;color:var(--muted);margin-right:4px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}
+  .pill.y{background:var(--green-soft);color:var(--green)}
+  .pill.n{background:#f6e1da;color:var(--red)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
+    display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--muted);padding:9px 0 10px;cursor:pointer}
+  nav button .i{display:block;font-size:22px;line-height:1.1}
+  nav button.on{color:var(--green)}
+  .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;white-space:nowrap}
+  .toast.show{opacity:1}
+  .hidden{display:none!important}
+  .welcome h1{font-size:24px;margin:4px 0 6px;letter-spacing:-.5px}
+  .note{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+  /* sticker editor */
+  .ed{position:fixed;inset:0;z-index:20;background:#1d2622;display:flex;flex-direction:column;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .ed-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff}
+  .ed-top b{font-size:16px}
+  .ed-top button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+  .ed-cancel{background:transparent;color:#cfd8d2}
+  .ed-done{background:var(--sun);color:#2a1d05}
+  .ed-stagewrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+  .ed-stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+  .ed-stage img{display:block;width:100%;height:auto;border-radius:8px;pointer-events:none}
+  .stk{position:absolute;left:0;top:0;transform-origin:center;cursor:grab;line-height:1;white-space:nowrap;touch-action:none}
+  .stk.txt{font-weight:800;background:#fff;color:#23302a;border:3px solid var(--green);border-radius:999px;padding:.25em .6em;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+  .stk.sel{outline:2px dashed var(--sun);outline-offset:4px;border-radius:8px}
+  .ed-ctrl{background:#26312c;color:#e8eee9;padding:8px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+  .ed-ctrl span{white-space:nowrap}
+  .ed-ctrl input[type=range]{flex:1;accent-color:var(--sun)}
+  .ed-ctrl button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:8px;padding:7px 10px;background:#4a3a35;color:#ffd9cf;cursor:pointer}
+  .ed-tray{background:var(--card);border-radius:16px 16px 0 0;padding:10px 12px 12px}
+  .ed-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+  .ed-tabs button{flex:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+  .ed-tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .ed-items{display:flex;flex-wrap:wrap;gap:6px;min-height:96px;max-height:120px;overflow-y:auto;align-content:flex-start}
+  .ed-items .e{font-size:30px;width:48px;height:48px;border:0;background:#f3efe5;border-radius:12px;cursor:pointer}
+  .ed-items .t{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--green);background:#fff;color:var(--ink);border-radius:99px;padding:6px 10px;cursor:pointer}
+  .ed-lock{color:var(--muted);font-size:14px;padding:14px 4px}
+  .ed-custom{display:flex;gap:6px;width:100%}
+  .ed-custom input{flex:1}
+  .ed-custom button{flex:none;width:auto}
+  /* print */
+  #printArea{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    header,nav,main,.toast{display:none!important}
+    #printArea{display:block;font-size:12pt;color:#000;padding:0 4mm}
+    #printArea h1{font-size:20pt;margin:0 0 4pt}
+    #printArea h2{font-size:14pt;margin:14pt 0 6pt;border-bottom:1px solid #999;padding-bottom:3pt}
+    #printArea .pe{page-break-inside:avoid;border-bottom:1px solid #ddd;padding:8pt 0}
+    #printArea img{max-width:60%;max-height:180pt;border-radius:6pt;margin:4pt 0}
+    #printArea .kv{font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="t">🌱 초록 14일 기록장</div>
+  <div class="s" id="hdrSub">친환경 물건과 함께하는 2주</div>
+</header>
+
+<main>
+  <div class="note hidden" id="inAppNote" style="margin:0 0 14px;border-color:var(--sun)">⚠️ 앱 안의 브라우저로 열었어요. 기록이 사라지거나 PDF가 안 만들어질 수 있으니, 오른쪽 위 메뉴에서 <b>"다른 브라우저로 열기"</b>를 눌러 크롬이나 사파리로 열어 주세요.</div>
+  <!-- 시작 화면 -->
+  <section id="vSetup" class="hidden">
+    <div class="card welcome">
+      <div class="muted">처음 오셨네요</div>
+      <h1>2주 동안 나의 물건을 실험해 봐요</h1>
+      <p class="muted" style="margin:0">이 물건은 정말 친환경적일까요? 어떻게 써야 그렇게 될까요? 매일 사진 한 장과 몇 줄이면 충분해요.</p>
+    </div>
+    <div class="card">
+      <h2>나의 실험 정하기</h2>
+      <label for="pName">이름 또는 별명</label>
+      <input type="text" id="pName" maxlength="30" placeholder="예: 3반 김초록">
+      <label for="pItem">내가 고른 물건<span class="hint">여러 개면 쉼표로 나눠 주세요</span></label>
+      <input type="text" id="pItem" maxlength="80" placeholder="예: 텀블러">
+      <div class="chips" id="itemChips"></div>
+      <label for="pReplace">이 물건이 대신하는 것은?</label>
+      <input type="text" id="pReplace" maxlength="80" placeholder="예: 편의점 일회용 컵, 페트병">
+      <label for="pReason">이 물건을 고른 이유</label>
+      <textarea id="pReason" maxlength="500" placeholder="왜 이 물건을 골랐나요?"></textarea>
+      <label for="pGoal">목표 사용 횟수<span class="hint">이 물건이 일회용품보다 나아지려면 몇 번 써야 할까요? 2일차 미션에서 조사해 고쳐도 돼요</span></label>
+      <input type="number" id="pGoal" min="1" max="9999" inputmode="numeric" placeholder="예: 50">
+      <label for="pStart">시작한 날</label>
+      <input type="date" id="pStart">
+      <div style="height:14px"></div>
+      <button class="btn" id="btnStart">시작하기</button>
+      <div class="note">🔒 기록은 이 휴대폰의 브라우저에만 저장돼요. 서버로 보내지 않아요. 브라우저 기록을 지우거나 시크릿 모드에서 쓰면 사라지니, 매번 같은 브라우저에서 열어 주세요.</div>
+    </div>
+  </section>
+
+  <!-- 오늘 기록 -->
+  <section id="vToday" class="hidden">
+    <div class="daybar">
+      <div><div class="d" id="tDay">1일차</div><div class="date" id="tDate"></div></div>
+      <input type="date" id="tPick" style="width:auto" aria-label="다른 날 기록하기">
+    </div>
+
+    <div class="card mission">
+      <span class="tag" id="mTag">오늘의 미션</span>
+      <div class="q" id="mQ"></div>
+      <div class="why" id="mWhy"></div>
+      <textarea id="eMission" maxlength="1000" placeholder="미션에 대한 나의 기록" style="margin-top:10px"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>📷 오늘의 사진</h2>
+      <div class="photo-box" id="photoBox" role="button" tabindex="0">
+        <div id="photoEmpty">눌러서 사진 찍기 / 고르기</div>
+        <img id="photoImg" class="hidden" alt="오늘의 사진">
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+      <div class="row" style="margin-top:8px">
+        <button class="btn hidden" id="photoDeco" style="background:var(--sun);color:#2a1d05">✨ 스티커로 꾸미기</button>
+        <button class="btn soft hidden" id="photoRemove" style="flex:0 0 auto;width:auto">사진 지우기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>✏️ 오늘의 기록</h2>
+      <label>오늘 내 물건을 썼나요?</label>
+      <div class="seg" id="usedSeg">
+        <button type="button" data-v="yes">썼어요</button>
+        <button type="button" data-v="no" class="nobtn">못 썼어요</button>
+      </div>
+      <div id="noWrap" class="hidden">
+        <label for="eNoReason">못 쓴 이유<span class="hint">깜빡함, 귀찮음, 씻을 곳 없음… 솔직하게 써도 좋은 기록이에요</span></label>
+        <input type="text" id="eNoReason" maxlength="200">
+      </div>
+      <div id="yesWrap" class="hidden">
+        <label for="eCount">몇 번 썼나요?<span class="hint">= 오늘 대신한 일회용품 수</span></label>
+        <div class="row" style="align-items:center">
+          <button type="button" class="btn ghost small" id="cMinus" style="flex:0 0 52px">−</button>
+          <input type="number" id="eCount" min="0" max="99" inputmode="numeric" value="1" style="text-align:center;font-weight:800;font-size:20px">
+          <button type="button" class="btn ghost small" id="cPlus" style="flex:0 0 52px">+</button>
+        </div>
+      </div>
+      <label for="eGood">좋았던 점</label>
+      <input type="text" id="eGood" maxlength="300">
+      <label for="eBad">불편했던 점</label>
+      <input type="text" id="eBad" maxlength="300">
+      <label for="eReact">주변 사람들의 반응</label>
+      <input type="text" id="eReact" maxlength="300" placeholder="없으면 비워 둬도 돼요">
+      <label for="eThought">오늘 든 생각 한 줄</label>
+      <input type="text" id="eThought" maxlength="300" placeholder="오늘 처음 알아차린 것은…">
+      <div style="height:16px"></div>
+      <button class="btn" id="btnSave">저장하기</button>
+      <div class="muted" id="savedAt" style="text-align:center;margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- 모아보기 -->
+  <section id="vLog" class="hidden">
+    <div class="card">
+      <h2>나의 2주</h2>
+      <div class="dots" id="dots"></div>
+      <div class="muted" style="font-size:12px">초록: 썼어요 · 분홍: 못 썼어요 · 회색: 기록 없음 (눌러서 그날 기록하기)</div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b id="sDays">0</b><span>기록한 날</span></div>
+        <div class="stat"><b id="sUsed">0</b><span>사용한 날</span></div>
+        <div class="stat"><b id="sSum">0</b><span>대신한 일회용품</span></div>
+      </div>
+      <h3>목표까지</h3>
+      <div class="progress"><i id="gBar"></i></div>
+      <div class="muted" id="gText"></div>
+    </div>
+    <div class="card">
+      <h2>2주 마무리</h2>
+      <p class="muted" style="margin:0">13~14일차쯤 써 주세요. 언제든 고칠 수 있어요.</p>
+      <label>앞으로 이 물건을 계속 쓸 건가요?</label>
+      <div class="seg" id="keepSeg">
+        <button type="button" data-v="계속">계속</button>
+        <button type="button" data-v="조건부">상황 따라</button>
+        <button type="button" data-v="그만">그만</button>
+      </div>
+      <label for="fKeepWhy">그렇게 정한 이유</label>
+      <textarea id="fKeepWhy" maxlength="800"></textarea>
+      <label for="fSystem">혼자서는 바꾸기 어려운 것<span class="hint">학교·동네·사회가 바뀌어야 하는 것은?</span></label>
+      <textarea id="fSystem" maxlength="800"></textarea>
+      <label for="fPropose">누구에게 무엇을 제안하고 싶나요?</label>
+      <textarea id="fPropose" maxlength="800" placeholder="예: 학생회에 정수기 옆 텀블러 세척대 설치를 제안"></textarea>
+      <label for="fChange">2주 동안 나에게 생긴 변화</label>
+      <textarea id="fChange" maxlength="800"></textarea>
+      <div style="height:14px"></div>
+      <button class="btn" id="btnSaveFinal">마무리 저장</button>
+    </div>
+    <div class="card">
+      <h2>제출하기</h2>
+      <p class="muted" style="margin-top:0">기록 모음을 PDF로 저장해 구글 클래스룸에 제출하세요. 인쇄 화면이 열리면 <b>"PDF로 저장"</b>을 고르면 돼요.</p>
+      <button class="btn" id="btnPrint">📄 제출용 PDF 만들기</button>
+      <div class="note hidden" id="printHelp">인쇄 화면이 열리지 않았나요? 지금 화면(카카오톡·앱 안의 브라우저나 미리보기)에서는 PDF를 만들 수 없어요. 이 주소를 <b>크롬</b>(안드로이드)이나 <b>사파리</b>(아이폰)에서 열고 다시 눌러 주세요.</div>
+    </div>
+    <div class="card">
+      <h2>날짜별 기록</h2>
+      <div id="entries"></div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section id="vMe" class="hidden">
+    <div class="card">
+      <h2>나의 실험</h2>
+      <label for="mName">이름 또는 별명</label>
+      <input type="text" id="mName" maxlength="30">
+      <label for="mItem">내가 고른 물건</label>
+      <input type="text" id="mItem" maxlength="80">
+      <label for="mReplace">대신하는 것</label>
+      <input type="text" id="mReplace" maxlength="80">
+      <label for="mReason">고른 이유</label>
+      <textarea id="mReason" maxlength="500"></textarea>
+      <label for="mGoal">목표 사용 횟수</label>
+      <input type="number" id="mGoal" min="1" max="9999" inputmode="numeric">
+      <label for="mStart">시작한 날</label>
+      <input type="date" id="mStart">
+      <div style="height:14px"></div>
+      <button class="btn" id="btnSaveMe">저장하기</button>
+    </div>
+    <div class="card">
+      <h2>기록 백업</h2>
+      <p class="muted" style="margin-top:0">휴대폰을 바꾸거나 브라우저를 정리하기 전에 백업 파일을 받아 두세요. 다른 기기에서 불러올 수 있어요.</p>
+      <div class="row">
+        <button class="btn soft" id="btnBackup">백업 파일 받기</button>
+        <button class="btn soft" id="btnRestore">불러오기</button>
+      </div>
+      <input type="file" id="restoreInput" accept="application/json,.json" class="hidden">
+    </div>
+    <div class="card">
+      <h2>도움말</h2>
+      <p class="muted" style="margin:0">📲 <b>홈 화면에 추가</b>해 두면 앱처럼 바로 열 수 있어요.<br>
+      안드로이드(크롬): 오른쪽 위 ⋮ → "홈 화면에 추가"<br>
+      아이폰(사파리): 아래 공유 버튼 → "홈 화면에 추가"<br><br>
+      아이폰은 오래 열지 않으면 기록이 지워질 수 있어서, 홈 화면에 추가하고 매일 여는 것을 권해요.</p>
+    </div>
+    <div class="card">
+      <button class="btn ghost" id="btnReset" style="color:var(--red);border-color:var(--red)">모든 기록 지우기</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hidden">
+  <button data-v="vToday" class="on"><span class="i">✏️</span>오늘</button>
+  <button data-v="vLog"><span class="i">📚</span>모아보기</button>
+  <button data-v="vMe"><span class="i">🙂</span>나의 실험</button>
+</nav>
+
+<div class="ed hidden" id="ed" role="dialog" aria-label="사진 꾸미기">
+  <div class="ed-top">
+    <button class="ed-cancel" id="edCancel" type="button">취소</button>
+    <b>사진 꾸미기</b>
+    <button class="ed-done" id="edDone" type="button">완료</button>
+  </div>
+  <div class="ed-stagewrap" id="edWrap"><div class="ed-stage" id="edStage"><img id="edImg" alt=""></div></div>
+  <div class="ed-ctrl hidden" id="edCtrl">
+    <span>크기</span><input type="range" id="edSize" min="4" max="45" step="1">
+    <span>회전</span><input type="range" id="edRot" min="-180" max="180" step="5">
+    <button type="button" id="edDel">삭제</button>
+  </div>
+  <div class="ed-tray">
+    <div class="ed-tabs" id="edTabs"></div>
+    <div class="ed-items" id="edItems"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 14일 미션 ---------- */
+const MISSIONS = [
+  {q:"나의 물건과 첫 만남", why:"물건 사진을 찍고, 이 물건이 무엇을 대신할지, 왜 골랐는지 적어 보세요."},
+  {q:"몇 번 써야 친환경일까?", why:"이 물건을 만들 때 드는 자원과 일회용품을 비교한 자료를 찾아보세요. 몇 번 써야 이득인지 찾았다면 '나의 실험'에서 목표 횟수를 고쳐 주세요. 자료 출처도 적어 두기!"},
+  {q:"이 물건의 고향은 어디일까?", why:"무엇으로, 어디에서 만들어졌는지 포장이나 라벨을 살펴보세요. 여기까지 오는 데 어떤 사람과 자원이 필요했을까요?"},
+  {q:"오늘 만난 일회용품 세어 보기", why:"하루 동안 내 손을 거쳐 간 일회용품을 모두 세어 보세요. 그중 내가 피할 수 있었던 것은 몇 개였나요?"},
+  {q:"깜빡한 순간, 귀찮았던 순간", why:"지금까지 물건을 못 쓰거나 쓰기 싫었던 순간을 떠올려 보세요. 무엇이 실천을 어렵게 만들었나요?"},
+  {q:"주변 사람 인터뷰", why:"가족이나 친구에게 내 물건을 보여 주고 반응을 물어보세요. '이런 거 써 본 적 있어?' '왜 안 써?'"},
+  {q:"1주일 돌아보기", why:"지난 일주일 기록을 다시 읽어 보세요. 가장 불편했던 순간과 가장 뿌듯했던 순간은 언제였나요?"},
+  {q:"'친환경' 광고 따져 보기", why:"'친환경', '에코', '그린'이라고 적힌 광고나 제품을 하나 찾아보세요. 정말 그런가요? 무엇을 근거로 판단했나요?"},
+  {q:"이 물건이 버려지면?", why:"내 물건이 언젠가 버려진다면 어디로 갈까요? 분리배출이 되는지, 재활용이 실제로 되는지 찾아보세요."},
+  {q:"안 사고 해결할 수는 없을까?", why:"새 물건을 사지 않고 같은 효과를 낼 방법이 있을까요? 집에 이미 있는 것, 빌리거나 나눠 쓰는 방법을 생각해 보세요."},
+  {q:"혼자서는 못 바꾸는 것", why:"아무리 노력해도 나 혼자서는 해결이 안 되는 불편함이 있었나요? 학교나 동네가 바뀌어야 하는 것을 찾아보세요."},
+  {q:"누구에게 요청해야 할까?", why:"어제 찾은 문제를 바꾸려면 누구(학생회, 선생님, 급식실, 구청 등)에게 무엇을 요청하면 좋을까요?"},
+  {q:"친구의 기록에서 배운 것", why:"모임에서 들은 친구의 기록 중 인상 깊었던 것은? 나와 무엇이 같고 달랐나요?"},
+  {q:"계속 쓸 것인가?", why:"2주의 실험을 마치며 결정해 보세요. '모아보기'의 2주 마무리도 함께 써 주세요."}
+];
+const ITEM_SUGGEST = ["텀블러","손수건","다회용 수저","장바구니","고체 비누","대나무 칫솔","밀랍랩","작은 화분"];
+
+/* ---------- 저장소 (IndexedDB, 실패 시 메모리) ---------- */
+const DB_NAME='green14', STORE='kv';
+let idb=null, mem={};
+function openDB(){
+  return new Promise(res=>{
+    try{
+      const r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=()=>r.result.createObjectStore(STORE);
+      r.onsuccess=()=>{idb=r.result;res();};
+      r.onerror=()=>res();
+    }catch(e){res();}
+  });
+}
+function get(k){
+  if(!idb) return Promise.resolve(mem[k]);
+  return new Promise(res=>{
+    try{const r=idb.transaction(STORE).objectStore(STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined);}
+    catch(e){res(mem[k]);}
+  });
+}
+function put(k,v){
+  mem[k]=v;
+  if(!idb) return Promise.resolve(false);
+  return new Promise(res=>{
+    try{const tx=idb.transaction(STORE,'readwrite');tx.objectStore(STORE).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}
+    catch(e){res(false);}
+  });
+}
+function clearAll(){
+  mem={};
+  if(!idb) return Promise.resolve();
+  return new Promise(res=>{try{const tx=idb.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>res();tx.onerror=()=>res();}catch(e){res();}});
+}
+
+/* ---------- 상태 ---------- */
+let profile=null;   // {name,item,replace,reason,goal,start}
+let entries={};     // date -> entry
+let final={};       // 마무리
+let curDate=null;
+let draftPhoto=null;
+let draftUsed=null;
+let keepVal=null;
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parseD(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function dayNum(s){return Math.round((parseD(s)-parseD(profile.start))/86400000)+1;}
+function fmtDate(s){const d=parseD(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')';}
+function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(text!=null)e.textContent=text;return e;}
+
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ---------- 화면 전환 ---------- */
+function show(v){
+  ['vSetup','vToday','vLog','vMe'].forEach(id=>$(id).classList.toggle('hidden',id!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='vLog') renderLog();
+  if(v==='vMe') fillMe();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.v==='vToday') openDay(curDate||todayStr());
+  show(b.dataset.v);
+}));
+
+/* ---------- 시작 ---------- */
+function chipsInto(boxId,inputId){
+  const box=$(boxId);box.textContent='';
+  ITEM_SUGGEST.forEach(s=>{
+    const c=el('button',{class:'chip',type:'button'},s);
+    c.addEventListener('click',()=>{const i=$(inputId);const cur=i.value.trim();i.value=cur?(cur.split(/\s*,\s*/).includes(s)?cur:cur+', '+s):s;});
+    box.appendChild(c);
+  });
+}
+$('btnStart').addEventListener('click',async()=>{
+  const p={name:$('pName').value.trim(),item:$('pItem').value.trim(),replace:$('pReplace').value.trim(),
+    reason:$('pReason').value.trim(),goal:parseInt($('pGoal').value,10)||0,start:$('pStart').value||todayStr()};
+  if(!p.name){toast('이름이나 별명을 적어 주세요');$('pName').focus();return;}
+  if(!p.item){toast('고른 물건을 적어 주세요');$('pItem').focus();return;}
+  profile=p;await put('profile',p);
+  if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist();}catch(e){}}
+  startApp();
+});
+
+/* ---------- 오늘 기록 ---------- */
+function setUsed(v){
+  draftUsed=v;
+  document.querySelectorAll('#usedSeg button').forEach(b=>{
+    b.classList.toggle('on',b.dataset.v===v);
+    b.classList.toggle('no',b.dataset.v==='no');
+  });
+  $('noWrap').classList.toggle('hidden',v!=='no');
+  $('yesWrap').classList.toggle('hidden',v!=='yes');
+}
+document.querySelectorAll('#usedSeg button').forEach(b=>b.addEventListener('click',()=>setUsed(b.dataset.v)));
+$('cMinus').addEventListener('click',()=>{$('eCount').value=Math.max(0,(parseInt($('eCount').value,10)||0)-1);});
+$('cPlus').addEventListener('click',()=>{$('eCount').value=Math.min(99,(parseInt($('eCount').value,10)||0)+1);});
+
+let draftBase=null, draftStickers=[];
+function setPhoto(base,stickers,composite){
+  draftBase=base||null;draftStickers=stickers?stickers.map(s=>Object.assign({},s)):[];
+  draftPhoto=composite||draftBase;
+  $('photoImg').classList.toggle('hidden',!draftPhoto);
+  $('photoEmpty').classList.toggle('hidden',!!draftPhoto);
+  $('photoRemove').classList.toggle('hidden',!draftPhoto);
+  $('photoDeco').classList.toggle('hidden',!draftPhoto);
+  if(draftPhoto) $('photoImg').src=draftPhoto; else $('photoImg').removeAttribute('src');
+}
+$('photoBox').addEventListener('click',()=>$('photoInput').click());
+$('photoBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photoInput').click();}});
+$('photoRemove').addEventListener('click',()=>setPhoto(null));
+$('photoInput').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f) return;
+  try{setPhoto(await shrink(f),[],null);}catch(err){toast('사진을 불러오지 못했어요');}
+});
+
+/* ---------- 스티커 꾸미기 ---------- */
+const PACKS=[
+  {name:'기본',need:0,kind:'e',items:['🌱','🌿','🌳','🌍','💚','♻️','🥤','🚫','💧','☀️','🍃','✨']},
+  {name:'글자',need:0,kind:'t',items:['오늘도 성공!','일회용 컵 −1','깜빡함…','내일은 꼭!','친환경 맞아?','지구야 고마워']},
+  {name:'동물 친구들',need:3,kind:'e',items:['🐢','🐝','🦋','🐳','🐧','🐻‍❄️','🐸','🐿️','🦔','🐞','🍀','🌻']},
+  {name:'반짝 배지',need:7,kind:'e',items:['🏆','👑','🌈','⭐','🎉','🔥','💎','🥇','🎖️','💪','🙌','🫶']},
+  {name:'완주 기념',need:14,kind:'t',items:['14일 완주!','나는 생태시민','실험 성공','계속 갈 거야','2주의 기록']}
+];
+let edStickers=[], edSel=-1, edTab=0, edW=0;
+function recordedDays(){return Object.keys(entries).length;}
+function openEditor(){
+  if(!draftBase) return;
+  edStickers=draftStickers.map(s=>Object.assign({},s));edSel=-1;
+  $('ed').classList.remove('hidden');document.body.style.overflow='hidden';
+  const img=$('edImg');img.onload=()=>{fitStage();renderStk();};img.src=draftBase;
+  renderTabs();
+}
+function closeEditor(){$('ed').classList.add('hidden');document.body.style.overflow='';}
+function fitStage(){
+  const img=$('edImg'),wrap=$('edWrap');
+  const ar=img.naturalWidth/img.naturalHeight||1;
+  const maxW=wrap.clientWidth-12,maxH=wrap.clientHeight-12;
+  edW=Math.max(120,Math.min(maxW,maxH*ar,560));
+  $('edStage').style.width=edW+'px';
+}
+window.addEventListener('resize',()=>{if(!$('ed').classList.contains('hidden')){fitStage();renderStk();}});
+function renderTabs(){
+  const n=recordedDays(),tabs=$('edTabs');tabs.textContent='';
+  PACKS.forEach((p,i)=>{
+    const b=el('button',{type:'button'},(n<p.need?'🔒 ':'')+p.name);
+    if(i===edTab) b.classList.add('on');
+    b.addEventListener('click',()=>{edTab=i;renderTabs();});
+    tabs.appendChild(b);
+  });
+  const items=$('edItems'),p=PACKS[edTab];items.textContent='';
+  if(n<p.need){items.appendChild(el('div',{class:'ed-lock'},p.need+'일 기록하면 열려요! (지금 '+n+'일)'));return;}
+  p.items.forEach(v=>{
+    const b=el('button',{type:'button',class:p.kind==='e'?'e':'t'},v);
+    b.addEventListener('click',()=>addStk(p.kind,v));
+    items.appendChild(b);
+  });
+  if(p.kind==='t'){
+    const row=el('div',{class:'ed-custom'});
+    const inp=el('input',{type:'text',maxlength:'20',placeholder:'직접 쓰기 (20자)'});
+    const add=el('button',{type:'button',class:'btn small'},'넣기');
+    add.addEventListener('click',()=>{const v=inp.value.trim();if(v){addStk('t',v);inp.value='';}});
+    row.appendChild(inp);row.appendChild(add);items.appendChild(row);
+  }
+}
+function addStk(kind,v){
+  edStickers.push({k:kind,v:v,x:.5,y:.5,s:kind==='e'?.16:.06,r:0});
+  edSel=edStickers.length-1;renderStk();
+}
+function renderStk(){
+  const st=$('edStage');st.querySelectorAll('.stk').forEach(n=>n.remove());
+  edStickers.forEach((s,i)=>{
+    const d=el('div',{class:'stk'+(s.k==='t'?' txt':'')+(i===edSel?' sel':'')},s.v);
+    d.style.fontSize=(s.s*edW)+'px';
+    st.appendChild(d);
+    const w=d.offsetWidth,h=d.offsetHeight;
+    d.style.transform='translate('+(s.x*edW-w/2)+'px,'+(s.y*st.offsetHeight-h/2)+'px) rotate('+s.r+'deg)';
+    d.addEventListener('pointerdown',ev=>startDrag(ev,i));
+  });
+  $('edCtrl').classList.toggle('hidden',edSel<0);
+  if(edSel>=0){$('edSize').value=Math.round(edStickers[edSel].s*100);$('edRot').value=edStickers[edSel].r;}
+}
+function startDrag(ev,i){
+  ev.preventDefault();ev.stopPropagation();
+  if(edSel!==i){edSel=i;renderStk();}
+  const st=$('edStage'),r=st.getBoundingClientRect(),s=edStickers[i];
+  const ox=ev.clientX-(r.left+s.x*r.width),oy=ev.clientY-(r.top+s.y*r.height);
+  const mv=e=>{
+    s.x=Math.min(1,Math.max(0,(e.clientX-ox-r.left)/r.width));
+    s.y=Math.min(1,Math.max(0,(e.clientY-oy-r.top)/r.height));
+    const d=st.querySelectorAll('.stk')[i];
+    d.style.transform='translate('+(s.x*r.width-d.offsetWidth/2)+'px,'+(s.y*r.height-d.offsetHeight/2)+'px) rotate('+s.r+'deg)';
+  };
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+}
+$('edStage').addEventListener('pointerdown',()=>{if(edSel>=0){edSel=-1;renderStk();}});
+$('edSize').addEventListener('input',()=>{if(edSel<0)return;edStickers[edSel].s=$('edSize').value/100;renderStk();});
+$('edRot').addEventListener('input',()=>{if(edSel<0)return;edStickers[edSel].r=+$('edRot').value;renderStk();});
+$('edDel').addEventListener('click',()=>{if(edSel<0)return;edStickers.splice(edSel,1);edSel=-1;renderStk();});
+$('edCancel').addEventListener('click',closeEditor);
+$('edDone').addEventListener('click',async()=>{
+  try{
+    const comp=edStickers.length?await compose(draftBase,edStickers):null;
+    setPhoto(draftBase,edStickers,comp);closeEditor();toast('꾸미기 완료! 저장하기도 눌러 주세요');
+  }catch(e){toast('꾸미기를 저장하지 못했어요');}
+});
+$('photoDeco').addEventListener('click',openEditor);
+const FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+function compose(base,stickers){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
+      const g=c.getContext('2d');g.drawImage(img,0,0);
+      g.textAlign='center';g.textBaseline='middle';
+      stickers.forEach(s=>{
+        const fs=s.s*W;g.save();g.translate(s.x*W,s.y*H);g.rotate(s.r*Math.PI/180);
+        if(s.k==='t'){
+          g.font='800 '+fs+'px '+FONT;
+          const tw=g.measureText(s.v).width,pw=tw+fs*1.2,ph=fs*1.5,rr=ph/2,lw=Math.max(2,fs*.12);
+          g.beginPath();g.moveTo(-pw/2+rr,-ph/2);g.arcTo(pw/2,-ph/2,pw/2,ph/2,rr);g.arcTo(pw/2,ph/2,-pw/2,ph/2,rr);
+          g.arcTo(-pw/2,ph/2,-pw/2,-ph/2,rr);g.arcTo(-pw/2,-ph/2,pw/2,-ph/2,rr);g.closePath();
+          g.fillStyle='#fff';g.fill();g.lineWidth=lw;g.strokeStyle='#2f6b4f';g.stroke();
+          g.fillStyle='#23302a';g.fillText(s.v,0,fs*.04);
+        }else{g.font=fs+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillText(s.v,0,fs*.05);}
+        g.restore();
+      });
+      res(c.toDataURL('image/jpeg',0.8));
+    };
+    img.onerror=rej;img.src=base;
+  });
+}
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);const img=new Image();
+    img.onload=()=>{
+      const max=1080;let w=img.naturalWidth,h=img.naturalHeight;
+      const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej();};
+    img.src=url;
+  });
+}
+
+function openDay(date){
+  const t=todayStr();
+  if(date>t) date=t;
+  if(date<profile.start) date=profile.start;
+  curDate=date;
+  const n=dayNum(date);
+  $('tDay').textContent=n+'일차';
+  $('tDate').textContent=fmtDate(date)+(date===t?' · 오늘':'');
+  $('tPick').min=profile.start;$('tPick').max=t;$('tPick').value=date;
+  const m=MISSIONS[n-1];
+  if(m){$('mTag').textContent=n+'일차 미션';$('mQ').textContent=m.q;$('mWhy').textContent=m.why;}
+  else{$('mTag').textContent='자유 기록';$('mQ').textContent='14일이 지났어요!';$('mWhy').textContent='계속 기록해도 좋아요. 오늘 이 물건과 함께한 순간을 자유롭게 남겨 보세요.';}
+  const e=entries[date]||{};
+  $('eMission').value=e.mission||'';
+  $('eNoReason').value=e.noReason||'';
+  $('eCount').value=e.count!=null?e.count:1;
+  $('eGood').value=e.good||'';$('eBad').value=e.bad||'';$('eReact').value=e.react||'';$('eThought').value=e.thought||'';
+  setUsed(e.used||null);
+  setPhoto(e.photoBase||e.photo||null,e.stickers||[],e.photo||null);
+  $('savedAt').textContent=e.savedAt?('마지막 저장: '+new Date(e.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):'';
+}
+$('tPick').addEventListener('change',()=>{if($('tPick').value) openDay($('tPick').value);});
+
+$('btnSave').addEventListener('click',async()=>{
+  if(!draftUsed){toast('썼는지 안 썼는지 골라 주세요');return;}
+  const e={date:curDate,used:draftUsed,
+    count:draftUsed==='yes'?Math.max(0,parseInt($('eCount').value,10)||0):0,
+    noReason:draftUsed==='no'?$('eNoReason').value.trim():'',
+    mission:$('eMission').value.trim(),good:$('eGood').value.trim(),bad:$('eBad').value.trim(),
+    react:$('eReact').value.trim(),thought:$('eThought').value.trim(),photo:draftPhoto,
+    photoBase:draftStickers.length?draftBase:null,stickers:draftStickers,savedAt:Date.now()};
+  const before=recordedDays();
+  entries[curDate]=e;
+  const ok=await put('entries',entries);
+  $('savedAt').textContent='마지막 저장: '+new Date(e.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const after=recordedDays(),unlocked=PACKS.find(p=>p.need>before&&p.need<=after);
+  if(!ok) toast('저장 공간에 문제가 있어요. 백업을 받아 두세요');
+  else if(unlocked) toast('🎁 새 스티커 "'+unlocked.name+'"이(가) 열렸어요!');
+  else toast('저장했어요 🌱');
+  updateHeader();
+});
+
+/* ---------- 모아보기 ---------- */
+function stats(){
+  const list=Object.values(entries);
+  const days=list.length,used=list.filter(e=>e.used==='yes').length,sum=list.reduce((a,e)=>a+(e.count||0),0);
+  return {days,used,sum};
+}
+function renderLog(){
+  const t=todayStr(),box=$('dots');box.textContent='';
+  for(let i=0;i<14;i++){
+    const d=addDays(profile.start,i),e=entries[d];
+    const b=el('button',{class:'dot',type:'button','aria-label':(i+1)+'일차'},String(i+1));
+    if(d>t) b.classList.add('future');
+    else if(e) b.classList.add(e.used==='no'?'miss':'done');
+    if(d===t) b.classList.add('today');
+    if(d<=t) b.addEventListener('click',()=>{openDay(d);show('vToday');});
+    box.appendChild(b);
+  }
+  const s=stats();
+  $('sDays').textContent=s.days;$('sUsed').textContent=s.used;$('sSum').textContent=s.sum;
+  const g=profile.goal||0;
+  if(g>0){const p=Math.min(100,Math.round(s.sum/g*100));$('gBar').style.width=p+'%';
+    $('gText').textContent=s.sum+' / '+g+'번 ('+p+'%)'+(s.sum>=g?' · 목표 달성! 🎉':' · 앞으로 '+(g-s.sum)+'번');}
+  else{$('gBar').style.width='0';$('gText').textContent="'나의 실험'에서 목표 사용 횟수를 정해 보세요.";}
+  // 마무리
+  $('fKeepWhy').value=final.keepWhy||'';$('fSystem').value=final.system||'';$('fPropose').value=final.propose||'';$('fChange').value=final.change||'';
+  setKeep(final.keep||null);
+  // 목록
+  const wrap=$('entries');wrap.textContent='';
+  const dates=Object.keys(entries).sort().reverse();
+  if(!dates.length){wrap.appendChild(el('div',{class:'muted'},'아직 기록이 없어요. 오늘 첫 기록을 남겨 보세요!'));return;}
+  dates.forEach(d=>wrap.appendChild(entryNode(entries[d],true)));
+}
+function entryNode(e,clickable){
+  const n=dayNum(e.date),m=MISSIONS[n-1];
+  const box=el('div',{class:'entry'});
+  const h=el('div',{class:'h'});
+  h.appendChild(el('b',null,n+'일차 · '+fmtDate(e.date)));
+  const pill=el('span',{class:'pill '+(e.used==='yes'?'y':'n')},e.used==='yes'?(e.count+'번 사용'):'못 씀');
+  h.appendChild(pill);box.appendChild(h);
+  if(e.photo){const im=el('img',{alt:n+'일차 사진'});im.src=e.photo;box.appendChild(im);}
+  const kv=(k,v)=>{if(!v)return;const p=el('div',{class:'kv'});p.appendChild(el('em',null,k));p.appendChild(document.createTextNode(v));box.appendChild(p);};
+  if(e.mission) kv((m?m.q:'자유 기록')+' ·',e.mission);
+  kv('못 쓴 이유 ·',e.noReason);kv('좋았던 점 ·',e.good);kv('불편했던 점 ·',e.bad);kv('주변 반응 ·',e.react);kv('오늘의 생각 ·',e.thought);
+  if(clickable){const b=el('button',{class:'btn soft small',type:'button',style:'margin-top:8px'},'고치기');
+    b.addEventListener('click',()=>{openDay(e.date);show('vToday');});box.appendChild(b);}
+  return box;
+}
+function setKeep(v){keepVal=v;document.querySelectorAll('#keepSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+document.querySelectorAll('#keepSeg button').forEach(b=>b.addEventListener('click',()=>setKeep(b.dataset.v)));
+$('btnSaveFinal').addEventListener('click',async()=>{
+  final={keep:keepVal,keepWhy:$('fKeepWhy').value.trim(),system:$('fSystem').value.trim(),propose:$('fPropose').value.trim(),change:$('fChange').value.trim()};
+  await put('final',final);toast('마무리를 저장했어요');
+});
+
+/* ---------- 제출용 PDF ---------- */
+$('btnPrint').addEventListener('click',()=>{
+  const a=$('printArea');a.textContent='';
+  a.appendChild(el('h1',null,'초록 14일 기록장'));
+  const s=stats();
+  const info=[['이름',profile.name],['고른 물건',profile.item],['대신하는 것',profile.replace],['고른 이유',profile.reason],
+    ['기간',fmtDate(profile.start)+' ~ '+fmtDate(addDays(profile.start,13))],
+    ['기록한 날',s.days+'일 (사용 '+s.used+'일)'],['대신한 일회용품',s.sum+'개'+(profile.goal?' / 목표 '+profile.goal+'번':'')]];
+  info.forEach(([k,v])=>{if(!v)return;const p=el('div',{class:'kv'});p.appendChild(el('b',null,k+': '));p.appendChild(document.createTextNode(v));a.appendChild(p);});
+  a.appendChild(el('h2',null,'2주 마무리'));
+  [['계속 쓸 것인가',final.keep],['이유',final.keepWhy],['혼자서는 바꾸기 어려운 것',final.system],['제안',final.propose],['나에게 생긴 변화',final.change]]
+    .forEach(([k,v])=>{const p=el('div',{class:'kv'});p.appendChild(el('b',null,k+': '));p.appendChild(document.createTextNode(v||'-'));a.appendChild(p);});
+  a.appendChild(el('h2',null,'날짜별 기록'));
+  Object.keys(entries).sort().forEach(d=>{const n=entryNode(entries[d],false);n.className='pe';a.appendChild(n);});
+  const imgs=[...a.querySelectorAll('img')];
+  Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>setTimeout(tryPrint,150));
+});
+let printStarted=false;
+window.addEventListener('beforeprint',()=>{printStarted=true;});
+function tryPrint(){
+  printStarted=false;
+  try{window.print();}catch(e){}
+  setTimeout(()=>{if(!printStarted) $('printHelp').classList.remove('hidden');},1200);
+}
+function inAppBrowser(){return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent);}
+if(inAppBrowser()) $('inAppNote').classList.remove('hidden');
+
+/* ---------- 나의 실험 ---------- */
+function fillMe(){
+  $('mName').value=profile.name||'';$('mItem').value=profile.item||'';$('mReplace').value=profile.replace||'';
+  $('mReason').value=profile.reason||'';$('mGoal').value=profile.goal||'';$('mStart').value=profile.start;
+}
+$('btnSaveMe').addEventListener('click',async()=>{
+  const p={name:$('mName').value.trim(),item:$('mItem').value.trim(),replace:$('mReplace').value.trim(),
+    reason:$('mReason').value.trim(),goal:parseInt($('mGoal').value,10)||0,start:$('mStart').value||profile.start};
+  if(!p.name||!p.item){toast('이름과 물건은 꼭 적어 주세요');return;}
+  profile=p;await put('profile',p);updateHeader();toast('저장했어요');
+});
+$('btnBackup').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({app:'green14',v:1,profile,entries,final})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='초록14일_백업_'+(profile.name||'기록').replace(/[^\p{L}\p{N} _-]/gu,'')+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+});
+$('btnRestore').addEventListener('click',()=>$('restoreInput').click());
+$('restoreInput').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=='green14'||!d.profile) throw 0;
+    if(!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?')) return;
+    profile=d.profile;entries=d.entries||{};final=d.final||{};
+    await put('profile',profile);await put('entries',entries);await put('final',final);
+    toast('불러왔어요');startApp();
+  }catch(err){toast('올바른 백업 파일이 아니에요');}
+});
+$('btnReset').addEventListener('click',async()=>{
+  if(!confirm('모든 기록을 지울까요? 되돌릴 수 없어요. 먼저 백업을 받아 두는 걸 권해요.')) return;
+  await clearAll();profile=null;entries={};final={};boot();
+});
+
+/* ---------- 시작 ---------- */
+function updateHeader(){
+  if(!profile) return;
+  const s=stats();
+  $('hdrSub').textContent=profile.name+' · '+profile.item+' · 기록 '+s.days+'일';
+}
+function startApp(){
+  $('nav').classList.remove('hidden');
+  updateHeader();openDay(todayStr());show('vToday');
+}
+async function boot(){
+  await openDB();
+  profile=await get('profile')||null;entries=await get('entries')||{};final=await get('final')||{};
+  if(!profile){
+    $('nav').classList.add('hidden');$('hdrSub').textContent='친환경 물건과 함께하는 2주';
+    $('pStart').value=todayStr();chipsInto('itemChips','pItem');show('vSetup');
+  }else startApp();
+}
+boot();
+})();
+</script>
+</body>
+</html>
