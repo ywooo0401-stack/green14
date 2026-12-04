@@ -269,9 +269,15 @@
     </div>
     <div class="card">
       <h2>제출하기</h2>
-      <p class="muted" style="margin-top:0">기록 모음을 PDF로 저장해 구글 클래스룸에 제출하세요. 인쇄 화면이 열리면 <b>"PDF로 저장"</b>을 고르면 돼요.</p>
-      <button class="btn" id="btnPrint">📄 제출용 PDF 만들기</button>
-      <div class="note hidden" id="printHelp">인쇄 화면이 열리지 않았나요? 지금 화면(카카오톡·앱 안의 브라우저나 미리보기)에서는 PDF를 만들 수 없어요. 이 주소를 <b>크롬</b>(안드로이드)이나 <b>사파리</b>(아이폰)에서 열고 다시 눌러 주세요.</div>
+      <p class="muted" style="margin-top:0">2주 마무리까지 쓴 뒤 기록 모음을 PDF 파일로 만들어 구글 클래스룸에 제출하세요.</p>
+      <button class="btn" id="btnPdf">📄 제출용 PDF 만들기</button>
+      <div id="pdfReady" class="hidden" style="margin-top:10px">
+        <div class="note" style="margin:0 0 10px;color:var(--green);font-weight:700" id="pdfInfo"></div>
+        <button class="btn" id="btnPdfShare">📤 PDF 저장·공유하기</button>
+        <div class="muted" style="font-size:13px;margin-top:8px" id="pdfHint"></div>
+      </div>
+      <button class="btn ghost small" id="btnPrint" style="margin-top:12px;width:100%">PDF가 안 될 때: 인쇄 화면으로 만들기</button>
+      <div class="note hidden" id="printHelp">인쇄 화면이 열리지 않았나요? 지금 화면(카카오톡·앱 안의 브라우저나 미리보기)에서는 만들 수 없어요. 이 주소를 <b>크롬</b>(안드로이드)이나 <b>사파리</b>(아이폰)에서 열고 다시 눌러 주세요.</div>
     </div>
     <div class="card">
       <h2>날짜별 기록</h2>
@@ -742,6 +748,136 @@ function tryPrint(){
   try{window.print();}catch(e){}
   setTimeout(()=>{if(!printStarted) $('printHelp').classList.remove('hidden');},1200);
 }
+/* ---------- 직접 만드는 PDF (인쇄 기능 없이) ---------- */
+const PW=1240,PH=1754,MG=96;           // A4 at 150dpi
+let pdfBlob=null,pdfName='';
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function wrapLines(g,text,maxW){
+  const out=[];
+  String(text).split('\n').forEach(par=>{
+    let line='';
+    for(const ch of par){
+      const t=line+ch;
+      if(g.measureText(t).width>maxW&&line){
+        const sp=line.lastIndexOf(' ');
+        if(sp>line.length*0.6){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch;}
+        else{out.push(line);line=ch;}
+      }else line=t;
+    }
+    out.push(line);
+  });
+  return out;
+}
+async function renderPages(){
+  const pages=[];let c,g,y;
+  const F=(w,s)=>w+' '+s+'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  function newPage(){
+    c=document.createElement('canvas');c.width=PW;c.height=PH;g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.textBaseline='top';y=MG;pages.push(c);
+  }
+  function need(h){if(y+h>PH-MG-30){const f=g.font;newPage();g.font=f;}}
+  function text(t,size,weight,color,indent){
+    g.font=F(weight||'400',size);const lh=size*1.55;
+    wrapLines(g,t,PW-MG*2-(indent||0)).forEach(l=>{need(lh);g.fillStyle=color||'#222';g.fillText(l,MG+(indent||0),y);y+=lh;});
+  }
+  function kv(k,v){
+    if(!v) return;
+    g.font=F('700',26);let kw=g.measureText(k+'  ').width;
+    need(40);g.font=F('700',26);g.fillStyle='#2f6b4f';g.fillText(k,MG,y);
+    if(kw>200){y+=40;kw=0;}
+    g.font=F('400',26);const lines=wrapLines(g,v,PW-MG*2-kw);
+    lines.forEach((l,i)=>{if(i>0||kw===0)need(40);g.font=F('400',26);g.fillStyle='#222';g.fillText(l,MG+kw,y);y+=40;});
+    y+=4;
+  }
+  function heading(t){
+    need(110);y+=26;g.font=F('800',36);g.fillStyle='#2f6b4f';g.fillText(t,MG,y);y+=54;
+    g.fillStyle='#cfe0d4';g.fillRect(MG,y,PW-MG*2,3);y+=22;
+  }
+  newPage();
+  const s=stats();
+  g.font=F('800',56);g.fillStyle='#1f2a24';g.fillText('초록 14일 기록장',MG,y);y+=80;
+  text(profile.name+' · '+profile.item,30,'600','#555');y+=10;
+  heading('나의 실험');
+  kv('고른 물건',profile.item);kv('대신하는 것',profile.replace);kv('고른 이유',profile.reason);
+  kv('기간',fmtDate(profile.start)+' ~ '+fmtDate(addDays(profile.start,13)));
+  kv('기록한 날',s.days+'일 (사용 '+s.used+'일)');
+  kv('대신한 일회용품',s.sum+'개'+(profile.goal?' / 목표 '+profile.goal+'번':''));
+  heading('2주 마무리');
+  [['계속 쓸 것인가',final.keep],['이유',final.keepWhy],['혼자서는 바꾸기 어려운 것',final.system],['제안',final.propose],['나에게 생긴 변화',final.change]]
+    .forEach(([k,v])=>kv(k,v||'-'));
+  heading('날짜별 기록');
+  for(const d of Object.keys(entries).sort()){
+    const e=entries[d],n=dayNum(d),m=MISSIONS[n-1];
+    const img=e.photo?await loadImg(e.photo):null;
+    let iw=0,ih=0;
+    if(img){const sc=Math.min(620/img.naturalWidth,460/img.naturalHeight,1.5);iw=img.naturalWidth*sc;ih=img.naturalHeight*sc;}
+    need(70+(img?ih+20:0));
+    y+=14;g.font=F('800',30);g.fillStyle='#1f2a24';g.fillText(n+'일차 · '+fmtDate(d),MG,y);
+    const tag=e.used==='yes'?(e.count+'번 사용'):'못 씀';
+    g.font=F('700',24);const tw=g.measureText(tag).width+28;
+    g.fillStyle=e.used==='yes'?'#e4efe7':'#f6e1da';g.fillRect(PW-MG-tw,y-2,tw,38);
+    g.fillStyle=e.used==='yes'?'#2f6b4f':'#b5533c';g.fillText(tag,PW-MG-tw+14,y+4);y+=52;
+    if(img){g.drawImage(img,MG,y,iw,ih);y+=ih+16;}
+    if(e.mission) kv((m?m.q:'자유 기록'),e.mission);
+    kv('못 쓴 이유',e.noReason);kv('좋았던 점',e.good);kv('불편했던 점',e.bad);kv('주변 반응',e.react);kv('오늘의 생각',e.thought);
+    y+=10;need(20);g.fillStyle='#eee';g.fillRect(MG,y,PW-MG*2,2);y+=14;
+  }
+  pages.forEach((p,i)=>{const pg=p.getContext('2d');pg.font=F('400',20);pg.fillStyle='#999';pg.textBaseline='top';
+    const t=(i+1)+' / '+pages.length;pg.fillText(t,PW-MG-pg.measureText(t).width,PH-MG+20);});
+  return pages;
+}
+function jpegBytes(canvas){
+  const b64=canvas.toDataURL('image/jpeg',0.82).split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;
+}
+function makePdf(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length;};
+  const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n');body();push('\nendobj\n');};
+  const n=pages.length,pageIds=pages.map((_,i)=>3+i*3);
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push('<< /Type /Pages /Count '+n+' /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] >>'));
+  pages.forEach((c,i)=>{
+    const pid=3+i*3,cid=pid+1,iid=pid+2,img=jpegBytes(c);
+    const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(pid,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>'));
+    obj(cid,()=>{push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');});
+    obj(iid,()=>{push('<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');push(img);push('\nendstream');});
+  });
+  const total=3+n*3,xref=len;
+  let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(let i=1;i<total;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+$('btnPdf').addEventListener('click',async()=>{
+  const b=$('btnPdf');b.disabled=true;b.textContent='⏳ PDF 만드는 중…';$('pdfReady').classList.add('hidden');
+  try{
+    const pages=await renderPages();
+    pdfBlob=makePdf(pages);
+    pdfName='초록14일_'+(profile.name||'기록').replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'.pdf';
+    $('pdfInfo').textContent='✅ PDF가 준비됐어요 ('+pages.length+'쪽, '+Math.max(1,Math.round(pdfBlob.size/1024))+'KB)';
+    const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([pdfBlob],pdfName,{type:'application/pdf'})]}));
+    $('pdfHint').textContent=canShare
+      ?'공유 창에서 "파일에 저장"을 고르거나, 클래스룸 앱을 골라 바로 제출할 수 있어요.'
+      :'파일이 내려받기 폴더에 저장돼요. 클래스룸 과제에서 "첨부 → 파일"로 올려 주세요.';
+    $('pdfReady').classList.remove('hidden');
+  }catch(err){toast('PDF를 만들지 못했어요. 아래 인쇄 화면 방법을 써 주세요');}
+  b.disabled=false;b.textContent='📄 제출용 PDF 다시 만들기';
+});
+$('btnPdfShare').addEventListener('click',async()=>{
+  if(!pdfBlob) return;
+  const file=new File([pdfBlob],pdfName,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:pdfName});return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');
+  a.href=url;a.download=pdfName;document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
+  toast('PDF를 내려받았어요');
+});
 function inAppBrowser(){return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(navigator.userAgent);}
 if(inAppBrowser()) $('inAppNote').classList.remove('hidden');
 
