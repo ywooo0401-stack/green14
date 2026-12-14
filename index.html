@@ -134,6 +134,8 @@
   .sched li:first-child{border-top:0}
   .sched b{flex:0 0 46px;color:var(--green)}
   .sched span.doc{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:#8a5a12;background:#fbeed6;border-radius:99px;padding:2px 8px;align-self:center}
+  .sched span.doc.soft{color:#5a6b62;background:#eef1ec}
+  .docnote{margin-top:10px;font-size:14px;font-weight:700;color:#8a5a12;background:#fbeed6;border-radius:10px;padding:8px 10px}
   .sched li.now{background:var(--green-soft);border-radius:10px;padding-left:6px;padding-right:6px}
   /* sticker editor */
   .ed{position:fixed;inset:0;z-index:20;background:#1d2622;display:flex;flex-direction:column;
@@ -230,6 +232,7 @@
       <span class="tag" id="mTag">오늘의 미션</span>
       <div class="q" id="mQ"></div>
       <div class="why" id="mWhy"></div>
+      <div class="docnote hidden" id="mDoc"></div>
       <textarea id="eMission" maxlength="1000" placeholder="미션에 대한 나의 기록" style="margin-top:10px"></textarea>
     </div>
 
@@ -400,7 +403,7 @@
     </div>
     <div class="card" id="schedCard">
       <h2>2주 일정</h2>
-      <p class="muted" style="margin-top:0">미션은 '오늘' 화면에 자동으로 나와요. <span style="color:#8a5a12;font-weight:700">기록지</span> 표시가 있는 날에는 구글 클래스룸의 활동 기록지도 써요.</p>
+      <p class="muted" style="margin-top:0">미션은 '오늘' 화면에 자동으로 나와요. <span style="color:#8a5a12;font-weight:700">기록지</span> 표시가 있는 날에는 구글 클래스룸의 활동 기록지도 쓰고, <b>탐구</b> 표시가 있는 날에는 4부 심화 탐구를 틈틈이 이어 가요.</p>
       <ul class="sched" id="schedList"></ul>
     </div>
     <div class="card">
@@ -913,6 +916,7 @@ function openDay(date){
   const m=missionFor(n);
   if(m){$('mTag').textContent=n+'일차 미션';$('mQ').textContent=m.q;$('mWhy').textContent=m.why;$('eMission').placeholder=m.ph||'미션에 대한 나의 기록';}
   else{$('mTag').textContent='자유 기록';$('mQ').textContent='14일이 지났어요!';$('mWhy').textContent='계속 기록해도 좋아요. 오늘 이 물건과 함께한 순간을 자유롭게 남겨 보세요.';$('eMission').placeholder='오늘의 자유 기록';}
+  const dn=DOC_NOTE[n];$('mDoc').classList.toggle('hidden',!dn);if(dn)$('mDoc').textContent='📝 오늘의 기록지 · '+dn;
   applyTodayLabels();
   const e=entries[date]||{};
   $('eMission').value=e.mission||'';
@@ -1269,7 +1273,8 @@ window.addEventListener('resize',()=>{if(!$('gd').classList.contains('hidden'))$
 $('btnHelp').addEventListener('click',()=>{if($('vHelp').classList.contains('hidden'))show('vHelp');else show(lastView);});
 $('btnHelpBack').addEventListener('click',()=>show(lastView));
 $('btnGuideAgain').addEventListener('click',openGuide);
-const DOC_DAYS={1:'기록지',7:'기록지',8:'기록지',13:'기록지',14:'기록지'};
+const DOC_DAYS={1:'기록지',7:'기록지',8:'기록지',9:'탐구',10:'탐구',11:'탐구',12:'탐구',13:'기록지',14:'기록지'};
+const DOC_NOTE={1:'1부 시작하며',7:'2부 1주차 돌아보기',8:'4부 탐구 질문 정하기',9:'4부 탐구 틈틈이 이어 가기',10:'4부 탐구 틈틈이 이어 가기',11:'4부 탐구 틈틈이 이어 가기',12:'4부 탐구 틈틈이 이어 가기',13:'4부 탐구 결과 정리',14:'3부 소감문, 5부 마치며, 그리고 제출!'};
 function renderHelp(){
   $('btnHelpBack').textContent=profile?'← 기록으로 돌아가기':'← 시작 화면으로 돌아가기';
   const ul=$('schedList');ul.textContent='';
@@ -1278,7 +1283,7 @@ function renderHelp(){
     const m=profile?missionFor(n):MISSIONS[n-1];
     const li=el('li');if(n===cur)li.className='now';
     li.appendChild(el('b',null,n+'일차'));li.appendChild(el('span',null,m.q));
-    if(DOC_DAYS[n]) li.appendChild(el('span',{class:'doc'},DOC_DAYS[n]));
+    if(DOC_DAYS[n]) li.appendChild(el('span',{class:'doc'+(DOC_DAYS[n]==='탐구'?' soft':'')},DOC_DAYS[n]));
     ul.appendChild(li);
   }
 }
